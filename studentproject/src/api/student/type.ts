@@ -66,6 +66,6 @@ interface monthData{
 }
 
 export interface studentYearResponseData{
-    status:string,
+    status:number,
     data:monthData[]
 }

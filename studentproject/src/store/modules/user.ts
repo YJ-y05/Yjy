@@ -7,7 +7,7 @@ let useUserStore = defineStore("User", {
     state: (): UserState => {
         return {
             // token:localStorage.getItem("VUE-TOKEN")
-            user: JSON.parse((localStorage.getItem("VUE3-USER") as string)),
+            user: JSON.parse(localStorage.getItem("VUE3-USER") || "null"),
             users: []
         }
     },

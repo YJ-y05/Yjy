@@ -3,7 +3,7 @@ const menuList = [
         title: "首页",
         index: "/home",
         icon: "House",
-        ispublic: true
+        isPublic: true
     },
     {
         title: "用户管理",

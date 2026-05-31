@@ -79,7 +79,7 @@
                         :value="option._id" />
                 </el-select>
             </el-form-item>
-            <el-form-item label="照片" prop="note">
+            <el-form-item label="照片">
                 <el-upload :action="baseApi + '/manage/img/upload'" list-type="picture-card" :auto-upload="true"
                     name="image" accept="image/*" :file-list="fileList" :on-change="handleChange">
                     <el-icon>
@@ -169,7 +169,7 @@ const updateStudent = ref<studentInfoData>({
     admission_date: '', //入学时间
     teacher_id: '', //教师id
     manager_id: '', //学管id
-    pictures: [''], //照片数组
+    pictures: [],
     note: '', //备注信息
 })
 
@@ -221,52 +221,39 @@ let directionOptions = ref<FilterData[]>([
     { _id: "4", name: "少儿编程" },
 ])
 
-const getRoleList = () => {
-    if (roleStore.roles?.length) {
-        roleOptions.value = roleStore.roles
-        roleOptions.value.forEach(item => {
-            if (item.name == "教师") {
-                teacher_role_id.value = item._id
-            } else if (item.name == "学管") {
-                manager_role_id.value = item._id
-            }
-        })
-    } else {
-        roleStore.roleList().then(() => {
-            roleOptions.value = roleStore.roles
-            roleOptions.value?.forEach(item => {
-                if (item.name == "教师") {
-                    teacher_role_id.value = item._id
-                } else if (item.name = "学管") {
-                    manager_role_id.value = item._id
-                }
-            })
-        })
-    }
+const applyRoleIds = () => {
+    roleOptions.value = roleStore.roles
+    roleOptions.value?.forEach(item => {
+        if (item.name == "教师") {
+            teacher_role_id.value = item._id
+        } else if (item.name == "学管") {
+            manager_role_id.value = item._id
+        }
+    })
 }
 
-const getUserList = () => {
-    if (userStore.users?.length) {
-        userOptions.value = userStore.users
-        userOptions.value.forEach(item => {
-            if (item.role_id == teacher_role_id.value) {
-                teacherOptions.value.push(item)
-            } else if (item.role_id == manager_role_id.value) {
-                managerOptions.value.push(item)
-            }
-        })
-    } else {
-        userStore.getUserAll().then(() => {
-            userOptions.value = userStore.users
-            userOptions.value?.forEach(item => {
-                if (item.role_id == teacher_role_id.value) {
-                    teacherOptions.value.push(item)
-                } else if (item.role_id == manager_role_id.value) {
-                    managerOptions.value.push(item)
-                }
-            })
-        })
+const loadTeacherManagerOptions = () => {
+    teacherOptions.value = []
+    managerOptions.value = []
+    userOptions.value = userStore.users
+    userOptions.value?.forEach(item => {
+        if (item.role_id == teacher_role_id.value) {
+            teacherOptions.value.push(item)
+        } else if (item.role_id == manager_role_id.value) {
+            managerOptions.value.push(item)
+        }
+    })
+}
+
+const initTeacherManagerOptions = async () => {
+    if (!roleStore.roles?.length) {
+        await roleStore.roleList()
     }
+    applyRoleIds()
+    if (!userStore.users?.length) {
+        await userStore.getUserAll()
+    }
+    loadTeacherManagerOptions()
 }
 
 const getClassList = () => {
@@ -299,9 +286,8 @@ const getMajorList = () => {
     }
 }
 
-onMounted(() => {
-    getRoleList()
-    getUserList()
+onMounted(async () => {
+    await initTeacherManagerOptions()
     getClassList()
     getSchoolList()
     getMajorList()
@@ -398,7 +384,10 @@ const handlePictureCardPreview = (file: UploadFile) => {
 const handleRemove = (file: UploadFile) => {
     request.post<any, any>("/manage/img/delete", { name: file.name }).then(res => {
         if (res.status == 0) {
-            fileList.value.splice(fileList.value.indexOf(file), 1)
+            const index = fileList.value.findIndex(item => item.uid === file.uid || item.name === file.name)
+            if (index !== -1) {
+                fileList.value.splice(index, 1)
+            }
         }
     })
 }

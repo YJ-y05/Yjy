@@ -12,7 +12,7 @@
 </template>
 
 <script setup lang="ts">
-import type {roleInfoData} from "@/api/role/type.ts"
+import type {roleInfoData} from "@/api/role/type"
 import { FormInstance,FormRules } from "element-plus";
 import { onMounted, reactive,ref } from "vue";
 import menuList from "@/config/menuConfig";
@@ -26,8 +26,9 @@ const roleForm = ref<FormInstance>()
 const props = defineProps(['role'])
 
 
-let updateRole:roleInfoData = reactive({
-    name:""
+const updateRole = reactive<roleInfoData>({
+    name:"",
+    menus: []
 })
 
 const rules = reactive<FormRules>({
@@ -38,7 +39,7 @@ const rules = reactive<FormRules>({
 
 const authList = ref([])
 
-let checkedKeys = reactive<any>([])
+const checkedKeys = reactive<string[]>([])
 
 const handleCheckChange = (data:Tree,checked:boolean)  =>{
     if(checked){
@@ -55,9 +56,9 @@ const handleCheckChange = (data:Tree,checked:boolean)  =>{
 onMounted(()=>{
     authList.value = getAuthNodes(menuList)
 
-    updateRole = reactive({...props.role})
+    Object.assign(updateRole, props.role)
 
-    checkedKeys = [...props.role.menus]
+    checkedKeys.splice(0, checkedKeys.length, ...(props.role.menus || []))
 })
 
 const getAuthNodes = (menuList:any)=>{
@@ -78,7 +79,7 @@ const getAuthNodes = (menuList:any)=>{
 }
 
 const getMenus = () =>{
-  updateRole.menus = checkedKeys
+  updateRole.menus = [...checkedKeys]
   return updateRole
 }
 

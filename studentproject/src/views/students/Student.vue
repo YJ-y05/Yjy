@@ -61,7 +61,7 @@
             <p>照片:
               <el-image style="width:200px; height: 200px" v-for="(item , index) in props.row.pictures"
               :key="index" :src="baseApi + '/upload/' + item" :zoom-rate="1.2" :max-scale="7"
-              :min-scale="0.2":preview-src-list="getSrcList(props.row.pictures)" :initial-index="0"
+              :min-scale="0.2" :preview-src-list="getSrcList(props.row.pictures)" :initial-index="0"
               fit="cover" />
             </p>
             <p>备注信息: <span v-html="props.row.note"></span></p>
@@ -202,52 +202,39 @@ const classFilter = (_id: string, options: any) => {
 }
 
 
-const getRoleList = () => {
-  if (roleStore.roles?.length) {
-    roleOptions.value = roleStore.roles
-    roleOptions.value.forEach(item => {
-      if (item.name == "教师") {
-        teacher_role_id.value = item._id
-      } else if (item.name == "学管") {
-        manager_role_id.value = item._id
-      }
-    })
-  } else {
-    roleStore.roleList().then(() => {
-      roleOptions.value = roleStore.roles
-      roleOptions.value?.forEach(item => {
-        if (item.name == "教师") {
-          teacher_role_id.value = item._id
-        } else if (item.name = "学管") {
-          manager_role_id.value = item._id
-        }
-      })
-    })
-  }
+const applyRoleIds = () => {
+  roleOptions.value = roleStore.roles
+  roleOptions.value?.forEach(item => {
+    if (item.name == "教师") {
+      teacher_role_id.value = item._id
+    } else if (item.name == "学管") {
+      manager_role_id.value = item._id
+    }
+  })
 }
 
-const getUserList = () => {
-  if (userStore.users?.length) {
-    userOptions.value = userStore.users
-    userOptions.value.forEach(item => {
-      if (item.role_id == teacher_role_id.value) {
-        teacherOptions.value.push(item)
-      } else if (item.role_id == manager_role_id.value) {
-        managerOptions.value.push(item)
-      }
-    })
-  } else {
-    userStore.getUserAll().then(() => {
-      userOptions.value = userStore.users
-      userOptions.value?.forEach(item => {
-        if (item.role_id == teacher_role_id.value) {
-          teacherOptions.value.push(item)
-        } else if (item.role_id == manager_role_id.value) {
-          managerOptions.value.push(item)
-        }
-      })
-    })
+const loadTeacherManagerOptions = () => {
+  teacherOptions.value = []
+  managerOptions.value = []
+  userOptions.value = userStore.users
+  userOptions.value?.forEach(item => {
+    if (item.role_id == teacher_role_id.value) {
+      teacherOptions.value.push(item)
+    } else if (item.role_id == manager_role_id.value) {
+      managerOptions.value.push(item)
+    }
+  })
+}
+
+const initTeacherManagerOptions = async () => {
+  if (!roleStore.roles?.length) {
+    await roleStore.roleList()
   }
+  applyRoleIds()
+  if (!userStore.users?.length) {
+    await userStore.getUserAll()
+  }
+  loadTeacherManagerOptions()
 }
 
 const getClassList = () => {
@@ -282,15 +269,16 @@ const totalPage = ref(1)
 
 const handleSizeChange = (val: number) => {
   pageSize.value = val
+  getStudentList()
 }
 
 const handleCurrentChange = (val: number) => {
   currentPage.value = val
+  getStudentList()
 }
 
 onMounted(() => {
-  getRoleList()
-  getUserList()
+  initTeacherManagerOptions()
   getClassList()
   getStudentList()
 })
@@ -337,7 +325,7 @@ const baseApi = import.meta.env.VITE_APP_BASE_API
 
 
 const getSrcList = (imgList:string[]) =>{
-  return imgList.map(item => baseApi + "/upload" + item)
+  return imgList.map(item => baseApi + "/upload/" + item)
 }
 
 

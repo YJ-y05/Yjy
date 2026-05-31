@@ -31,12 +31,13 @@ let request = axios.create({
 
 const getMenus = () =>{
     const userStore = useUserStore()
-    let roleId = userStore.user?.role_id
-
-    const userMenus = userStore.user?.role?.menus
-    if(userStore.user?.username == "admin"){
+    const user = userStore.user
+    if(!user || !user.role_id || user.username == "admin"){
         return
     }
+    let roleId = user.role_id
+
+    const userMenus = user.role?.menus
     request({
         url:"/menus",
         method:"post",
@@ -72,7 +73,7 @@ const getMenus = () =>{
 }
 
 request.interceptors.request.use(config => {
-    if(config.url!= "/menus" && config.url != "login"){
+    if(config.url != "/menus" && config.url != "/login"){
         getMenus()
     }
     return config
@@ -91,7 +92,7 @@ request.interceptors.response.use((response) =>{
     return response.data
 },(error) =>{
     let msg = ""
-    let status = error.response.status
+    const status = error.response?.status
     switch (status) {
         case 401:
             msg = "token过期"

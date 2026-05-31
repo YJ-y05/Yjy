@@ -119,52 +119,39 @@ let manager_role_id = ref<string | undefined>("")
 let teacherOptions = ref<userInfoData[]>([])
 let managerOptions = ref<userInfoData[]>([])
 
-const getRoleList = () => {
-  if (roleStore.roles?.length) {
-    roleOptions.value = roleStore.roles
-    roleOptions.value.forEach(item => {
-      if (item.name == "教师") {
-        teacher_role_id.value = item._id
-      } else if (item.name == "学管") {
-        manager_role_id.value = item._id
-      }
-    })
-  } else {
-    roleStore.roleList().then(() => {
-      roleOptions.value = roleStore.roles
-      roleOptions.value?.forEach(item => {
-        if (item.name == "教师") {
-          teacher_role_id.value = item._id
-        } else if (item.name = "学管") {
-          manager_role_id.value = item._id
-        }
-      })
-    })
-  }
+const applyRoleIds = () => {
+  roleOptions.value = roleStore.roles
+  roleOptions.value?.forEach(item => {
+    if (item.name == "教师") {
+      teacher_role_id.value = item._id
+    } else if (item.name == "学管") {
+      manager_role_id.value = item._id
+    }
+  })
 }
 
-const getUserList = () => {
-  if (userStore.users?.length) {
-    userOptions.value = userStore.users
-    userOptions.value.forEach(item => {
-      if (item.role_id == teacher_role_id.value) {
-        teacherOptions.value.push(item)
-      } else if (item.role_id == manager_role_id.value) {
-        managerOptions.value.push(item)
-      }
-    })
-  } else {
-    userStore.getUserAll().then(() => {
-      userOptions.value = userStore.users
-      userOptions.value?.forEach(item => {
-        if (item.role_id == teacher_role_id.value) {
-          teacherOptions.value.push(item)
-        } else if (item.role_id == manager_role_id.value) {
-          managerOptions.value.push(item)
-        }
-      })
-    })
+const loadTeacherManagerOptions = () => {
+  teacherOptions.value = []
+  managerOptions.value = []
+  userOptions.value = userStore.users
+  userOptions.value?.forEach(item => {
+    if (item.role_id == teacher_role_id.value) {
+      teacherOptions.value.push(item)
+    } else if (item.role_id == manager_role_id.value) {
+      managerOptions.value.push(item)
+    }
+  })
+}
+
+const initTeacherManagerOptions = async () => {
+  if (!roleStore.roles?.length) {
+    await roleStore.roleList()
   }
+  applyRoleIds()
+  if (!userStore.users?.length) {
+    await userStore.getUserAll()
+  }
+  loadTeacherManagerOptions()
 }
 
 
@@ -224,8 +211,7 @@ const getClassList = () => {
 }
 
 onMounted(() => {
-  getRoleList()
-  getUserList()
+  initTeacherManagerOptions()
   getClassList()
 })
 

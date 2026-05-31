@@ -30,7 +30,7 @@ const hashAuth = (item: MenuData) => {
     if (username == "admin" || isPublic || menus?.indexOf(index) != -1) {
         return true
     } else if (item.children) {
-        return item.children.find((child: MenuchildrenDta) => menus.indexOf(child.index) != -1)
+        return item.children.find((child: MenuchildrenDta) => menus?.indexOf(child.index) != -1)
     } else {
         return false
     }
@@ -50,8 +50,10 @@ const getMenuNdes = () => {
                     tempArr.push(i)
                 }
             })
-            let obj = { ...item, children: tempArr }
-            menuNodes.push(obj)
+            if (tempArr.length) {
+                let obj = { ...item, children: tempArr }
+                menuNodes.push(obj)
+            }
         }
     })
 }

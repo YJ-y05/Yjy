@@ -51,7 +51,7 @@ let router = createRouter({
         },
         {
           path: "/student/update/:_id",
-          component: () => import("@/views/students/components/Studentupdate.vue"),
+          component: () => import("@/views/students/components/StudentUpdate.vue"),
           meta: { title: "学生添加/更新" }
         }
       ]

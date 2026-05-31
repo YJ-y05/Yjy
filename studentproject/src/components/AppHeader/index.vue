@@ -45,7 +45,6 @@ import useUserStore from "@/store/modules/user";
 import { useRouter } from "vue-router";
 import { FormInstance, FormRules } from "element-plus"
 import { reactive } from "vue"
-
 import { reqCheckPwd, reqUpdatePwd } from "@/api/user/index"
 import { nextTick } from "vue";
 

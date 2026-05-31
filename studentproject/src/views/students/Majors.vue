@@ -129,7 +129,7 @@ let major = ref<majorInfoData>({
 })
 
 let rules = reactive<FormRules>({
-  majorname: [{ required: true, message: "请输入学校名称", trigger: "blur" }]
+  majorname: [{ required: true, message: "请输入专业名称", trigger: "blur" }]
 })
 
 const majorFormRef = ref<FormInstance>()
